@@ -1,0 +1,351 @@
+@base = http://127.0.0.1:20017
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/open-evidence-shelf
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "clock": 10
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/register-audience
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "expected_epoch": 0,
+  "expires": 80,
+  "role": "editor",
+  "channels": [
+    "transfer-desk"
+  ],
+  "scopes": [
+    "published"
+  ],
+  "sponsor": "none"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/stage-graft-ledger-bundle
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0,
+  "rows": [
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-1",
+      "record": {
+        "heading": "母株 M2 来源页",
+        "quotation": "早雪苹果母本 M2 已登记在春季目录。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "mother-2",
+          "source_kind": "mother-stock"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-2",
+      "record": {
+        "heading": "R91 砧木批来源页",
+        "quotation": "砧木批 R91 可在春季目录回查。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "root-91",
+          "source_kind": "rootstock-lot"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-3",
+      "record": {
+        "heading": "Graft-03 履历",
+        "quotation": "中间样株 G03 接穗来自 M2，砧木为 R91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "graft-link",
+        "details": {
+          "unit": "graft-03",
+          "scion_parent": "mother-2",
+          "rootstock": "root-91",
+          "operation": "ticket-344"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-4",
+      "record": {
+        "heading": "Graft-07 履历",
+        "quotation": "G07 接穗来自中间样株 G03，砧木为 R91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "graft-link",
+        "details": {
+          "unit": "graft-07",
+          "scion_parent": "graft-03",
+          "rootstock": "root-91",
+          "operation": "ticket-375"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-5",
+      "record": {
+        "heading": "芦湾苗圃接收同意书",
+        "quotation": "G07 移交给芦湾苗圃东温室，授权日窗 79 至 91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "transfer-consent",
+        "details": {
+          "unit": "graft-07",
+          "recipient": "reed-nursery",
+          "sites": [
+            "east-greenhouse"
+          ],
+          "days": [
+            79,
+            92
+          ]
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "damaged-import",
+      "record": {
+        "heading": "母株 M2 来源页",
+        "quotation": "早雪苹果母本 M2 已登记在春季目录。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "mother-2",
+          "source_kind": "unlisted"
+        }
+      }
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/stage-graft-ledger-bundle
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0,
+  "rows": [
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-1",
+      "record": {
+        "heading": "母株 M2 来源页",
+        "quotation": "早雪苹果母本 M2 已登记在春季目录。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "mother-2",
+          "source_kind": "mother-stock"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-2",
+      "record": {
+        "heading": "R91 砧木批来源页",
+        "quotation": "砧木批 R91 可在春季目录回查。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "root-91",
+          "source_kind": "rootstock-lot"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-3",
+      "record": {
+        "heading": "Graft-03 履历",
+        "quotation": "中间样株 G03 接穗来自 M2，砧木为 R91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "graft-link",
+        "details": {
+          "unit": "graft-03",
+          "scion_parent": "mother-2",
+          "rootstock": "root-91",
+          "operation": "ticket-344"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-4",
+      "record": {
+        "heading": "Graft-07 履历",
+        "quotation": "G07 接穗来自中间样株 G03，砧木为 R91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "graft-link",
+        "details": {
+          "unit": "graft-07",
+          "scion_parent": "graft-03",
+          "rootstock": "root-91",
+          "operation": "ticket-375"
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-5",
+      "record": {
+        "heading": "芦湾苗圃接收同意书",
+        "quotation": "G07 移交给芦湾苗圃东温室，授权日窗 79 至 91。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "transfer-consent",
+        "details": {
+          "unit": "graft-07",
+          "recipient": "reed-nursery",
+          "sites": [
+            "east-greenhouse"
+          ],
+          "days": [
+            79,
+            92
+          ]
+        }
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "damaged-import",
+      "record": {
+        "heading": "母株 M2 来源页",
+        "quotation": "早雪苹果母本 M2 已登记在春季目录。",
+        "nursery": "mill-creek-nursery",
+        "cultivar": "early-snow-apple",
+        "ledger": "spring-register",
+        "kind": "origin",
+        "details": {
+          "unit": "mother-2",
+          "source_kind": "unlisted"
+        }
+      }
+    }
+  ]
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/publish-graft-ledger-bundle
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/trace-graft-provenance
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "channel": "transfer-desk",
+  "query": {
+    "words": "早雪苹果 接穗",
+    "nursery": "mill-creek-nursery",
+    "cultivar": "early-snow-apple",
+    "ledger": "spring-register",
+    "unit": "graft-07",
+    "recipient": "reed-nursery",
+    "site": "east-greenhouse",
+    "day": 81
+  }
+}
