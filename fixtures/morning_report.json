@@ -1,0 +1,254 @@
+[
+  {
+    "action": "register-morning-batch",
+    "data": {
+      "batch_no": "B-TITLE",
+      "actor": "teller-1",
+      "day": "2026-12-11",
+      "slips": [
+        {"household": "jia", "slip_id": "Q-T1", "original": "eligible", "consent": {"doc": "C-1", "title": "同意书旧标题", "assignee": "jia"}},
+        {"household": "yi", "slip_id": "Q-T2", "original": "eligible", "consent": {"doc": "C-1", "title": "同意书旧标题", "assignee": "yi"}},
+        {"household": "bing", "slip_id": "Q-T3", "original": "eligible", "consent": {"doc": "C-1", "title": "同意书旧标题", "assignee": "bing"}},
+        {"household": "ding", "slip_id": "Q-T4", "original": "eligible", "consent": {"doc": "C-1", "title": "同意书旧标题", "assignee": "ding"}}
+      ]
+    },
+    "expect": {"status": "open", "household_count": 4}
+  },
+  {
+    "action": "seal-morning-review",
+    "data": {
+      "batch_no": "B-TITLE",
+      "actor": "teller-1",
+      "review": [
+        {"household": "jia", "conclusion": "eligible", "consent": {"doc": "C-1", "title": "只改了标题的同意书", "assignee": "jia"}},
+        {"household": "yi", "conclusion": "eligible", "consent": {"doc": "C-1", "title": "只改了标题的同意书", "assignee": "yi"}},
+        {"household": "bing", "conclusion": "eligible", "consent": {"doc": "C-1", "title": "只改了标题的同意书", "assignee": "bing"}},
+        {"household": "ding", "conclusion": "eligible", "consent": {"doc": "C-1", "title": "只改了标题的同意书", "assignee": "ding"}}
+      ]
+    },
+    "expect": {"status": "sealed", "household_count": 4, "suspended_count": 0}
+  },
+  {
+    "action": "read-morning-batch",
+    "data": {"batch_no": "B-TITLE"},
+    "expect": {"suspended_count": 0, "report_count": 0}
+  },
+  {
+    "action": "record-morning-correction",
+    "data": {"batch_no": "B-TITLE", "household": "jia", "correction": {"note": "封存后才到的标题订正"}},
+    "expect": {"disposition": "deferred_next_review", "sealed_result_changed": false}
+  },
+  {
+    "action": "read-morning-batch",
+    "data": {"batch_no": "B-TITLE"},
+    "expect": {"suspended_count": 0, "report_count": 0}
+  },
+  {
+    "action": "register-morning-batch",
+    "data": {
+      "batch_no": "B-REASSIGN",
+      "actor": "teller-2",
+      "day": "2026-12-11",
+      "slips": [
+        {"household": "jia", "slip_id": "Q-R1", "original": "eligible", "consent": {"doc": "C-9", "title": "领苗同意书", "assignee": "jia"}},
+        {"household": "yi", "slip_id": "Q-R2", "original": "eligible", "consent": {"doc": "C-10", "title": "领苗同意书", "assignee": "yi"}}
+      ]
+    },
+    "expect": {"status": "open", "household_count": 2}
+  },
+  {
+    "action": "seal-morning-review",
+    "data": {
+      "batch_no": "B-REASSIGN",
+      "actor": "teller-2",
+      "review": [
+        {"household": "jia", "conclusion": "suspended", "change": "reassignment", "consent": {"doc": "C-9", "title": "领苗同意书", "assignee": "wu"}},
+        {"household": "yi", "conclusion": "eligible", "consent": {"doc": "C-10", "title": "领苗同意书", "assignee": "yi"}}
+      ]
+    },
+    "expect": {"status": "sealed", "suspended_count": 1, "lost_households": ["jia"]}
+  },
+  {
+    "action": "register-morning-batch",
+    "data": {
+      "batch_no": "B-PRIV",
+      "actor": "counter-1",
+      "day": "2026-12-11",
+      "slips": [
+        {"household": "jia", "slip_id": "Q-P1", "original": "eligible"},
+        {"household": "yi", "slip_id": "Q-P2", "original": "eligible"},
+        {"household": "bing", "slip_id": "Q-P3", "original": "eligible"},
+        {"household": "ding", "slip_id": "Q-P4", "original": "eligible"}
+      ]
+    },
+    "expect": {"household_count": 4}
+  },
+  {
+    "action": "seal-morning-review",
+    "data": {
+      "batch_no": "B-PRIV",
+      "actor": "counter-1",
+      "review": [
+        {"household": "jia", "conclusion": "suspended"},
+        {"household": "yi", "conclusion": "suspended"},
+        {"household": "bing", "conclusion": "eligible"},
+        {"household": "ding", "conclusion": "eligible"}
+      ]
+    },
+    "expect": {"suspended_count": 2, "lost_households": ["jia", "yi"]}
+  },
+  {
+    "action": "trial-morning-bins",
+    "data": {
+      "batch_no": "B-PRIV",
+      "groups": [
+        {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+        {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+      ],
+      "turn_group": "mutual-aid",
+      "cap": 1,
+      "ask_group": "reception-shift"
+    },
+    "expect": {"achievable": true, "narrowest_width": 3}
+  },
+  {
+    "action": "plan-morning-report",
+    "data": {
+      "batch_no": "B-PRIV",
+      "protect": "mutual-aid",
+      "groups": [
+        {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+        {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+      ]
+    },
+    "expect": {"conflict": true, "demand_feasible": false, "selection": "counter_priority"}
+  },
+  {
+    "action": "publish-morning-report",
+    "data": {
+      "batch_no": "B-PRIV",
+      "actor": "counter-1",
+      "protect": "mutual-aid",
+      "groups": [
+        {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+        {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+      ]
+    },
+    "expect": {
+      "report_count": 2,
+      "created_reports": ["MR-B-PRIV-01", "MR-B-PRIV-02"],
+      "privacy_check": {
+        "consistent": true,
+        "private": true,
+        "feasible_assignments": 8,
+        "leaks": [],
+        "households": {
+          "jia": {"active": true, "suspended": true},
+          "yi": {"active": true, "suspended": true},
+          "bing": {"active": true, "suspended": true},
+          "ding": {"active": true, "suspended": true}
+        }
+      }
+    }
+  },
+  {
+    "action": "read-morning-report",
+    "data": {"report_no": "MR-B-PRIV-01"},
+    "expect": {
+      "batch_no": "B-PRIV",
+      "group_id": "mutual-aid",
+      "phase": "morning",
+      "roster": ["jia", "yi", "bing"],
+      "posted_range": {"lo": 2, "hi": 3, "width": 1}
+    }
+  },
+  {
+    "action": "supplement-morning-report",
+    "data": {
+      "batch_no": "B-PRIV",
+      "actor": "afternoon-clerk",
+      "groups": [
+        {"group_id": "jia-bing-pair", "label": "甲丙互助小片", "members": ["jia", "bing"], "max_width": 1}
+      ]
+    },
+    "expect": {"report_count": 3, "created_reports": ["MR-B-PRIV-03"]}
+  },
+  {
+    "action": "read-morning-report",
+    "data": {"report_no": "MR-B-PRIV-03"},
+    "expect": {
+      "group_id": "jia-bing-pair",
+      "phase": "supplement",
+      "roster": ["jia", "bing"],
+      "posted_range": {"lo": 1, "hi": 2, "width": 1}
+    }
+  },
+  {
+    "action": "verify-morning-privacy",
+    "data": {"batch_no": "B-PRIV"},
+    "expect": {"private": true, "consistent": true, "leaks": []}
+  },
+  {
+    "action": "publish-morning-report",
+    "data": {
+      "batch_no": "B-PRIV",
+      "protect": "mutual-aid",
+      "groups": [
+        {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+        {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+      ]
+    },
+    "expect": {"report_count": 3, "already_posted_groups": ["mutual-aid", "reception-shift"]}
+  },
+  {
+    "action": "register-morning-batch",
+    "data": {
+      "batch_no": "B-LEAK",
+      "actor": "counter-1",
+      "slips": [
+        {"household": "jia", "slip_id": "Q-L1", "original": "eligible"},
+        {"household": "yi", "slip_id": "Q-L2", "original": "eligible"},
+        {"household": "bing", "slip_id": "Q-L3", "original": "eligible"},
+        {"household": "ding", "slip_id": "Q-L4", "original": "eligible"}
+      ]
+    },
+    "expect": {"household_count": 4}
+  },
+  {
+    "action": "seal-morning-review",
+    "data": {
+      "batch_no": "B-LEAK",
+      "review": [
+        {"household": "jia", "conclusion": "suspended"},
+        {"household": "yi", "conclusion": "suspended"},
+        {"household": "bing", "conclusion": "eligible"},
+        {"household": "ding", "conclusion": "eligible"}
+      ]
+    },
+    "expect": {"suspended_count": 2}
+  },
+  {
+    "action": "publish-morning-report",
+    "data": {
+      "batch_no": "B-LEAK",
+      "groups": [
+        {"group_id": "mutual-aid", "members": ["jia", "yi", "bing"],
+         "bins": [{"lo": 0, "hi": 1}, {"lo": 2, "hi": 3}]},
+        {"group_id": "reception-shift", "members": ["yi", "bing", "ding"],
+         "bins": [{"lo": 0, "hi": 1}, {"lo": 2, "hi": 3}]}
+      ]
+    },
+    "error": 409
+  },
+  {
+    "action": "supplement-morning-report",
+    "data": {
+      "batch_no": "B-PRIV",
+      "groups": [
+        {"group_id": "g-one", "members": ["ding"]},
+        {"group_id": "g-two", "members": ["bing", "ding"]}
+      ]
+    },
+    "expect": {"report_count": 5, "created_reports": ["MR-B-PRIV-04", "MR-B-PRIV-05"]}
+  }
+]

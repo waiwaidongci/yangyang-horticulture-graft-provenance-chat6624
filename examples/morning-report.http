@@ -1,0 +1,119 @@
+@base = http://127.0.0.1:20017
+
+# 停办晨报端到端样例：四户两组（甲乙丙 / 乙丙丁）
+# 先启动服务：python3 -m service --db state/morning.sqlite3 serve --port 20017
+
+### 1. 登记批号与四张旧问询单（同意书标题为旧标题）
+POST {{base}}/v1/actions/register-morning-batch
+Content-Type: application/json
+
+{
+  "batch_no": "B-PRIV",
+  "actor": "counter-1",
+  "day": "2026-12-11",
+  "slips": [
+    {"household": "jia", "slip_id": "Q-P1", "original": "eligible", "consent": {"doc": "C-1", "title": "旧标题", "assignee": "jia"}},
+    {"household": "yi", "slip_id": "Q-P2", "original": "eligible", "consent": {"doc": "C-1", "title": "旧标题", "assignee": "yi"}},
+    {"household": "bing", "slip_id": "Q-P3", "original": "eligible", "consent": {"doc": "C-1", "title": "旧标题", "assignee": "bing"}},
+    {"household": "ding", "slip_id": "Q-P4", "original": "eligible", "consent": {"doc": "C-1", "title": "旧标题", "assignee": "ding"}}
+  ]
+}
+
+### 2. 柜员封存当天逐户复核：甲、乙停办，丙、丁照常
+POST {{base}}/v1/actions/seal-morning-review
+Content-Type: application/json
+Idempotency-Key: seal-b-priv-001
+
+{
+  "batch_no": "B-PRIV",
+  "actor": "teller-1",
+  "review": [
+    {"household": "jia", "conclusion": "suspended"},
+    {"household": "yi", "conclusion": "suspended"},
+    {"household": "bing", "conclusion": "eligible"},
+    {"household": "ding", "conclusion": "eligible"}
+  ]
+}
+
+### 3. 内勤凭批号回读原/当天结论与停办户数
+POST {{base}}/v1/actions/read-morning-batch
+Content-Type: application/json
+
+{"batch_no": "B-PRIV"}
+
+### 4. 试报：互助组把档宽上限定为 1，问接苗班最窄能报到多宽（答案 3）
+POST {{base}}/v1/actions/trial-morning-bins
+Content-Type: application/json
+
+{
+  "batch_no": "B-PRIV",
+  "turn_group": "mutual-aid",
+  "cap": 1,
+  "ask_group": "reception-shift",
+  "groups": [
+    {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+    {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+  ]
+}
+
+### 5. 柜台定档（保互助组精度），先 dry-run 看冲突与 Pareto 前沿
+POST {{base}}/v1/actions/plan-morning-report
+Content-Type: application/json
+
+{
+  "batch_no": "B-PRIV",
+  "protect": "mutual-aid",
+  "groups": [
+    {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+    {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+  ]
+}
+
+### 6. 正式张贴晨报（重试带同一个 Idempotency-Key 不会重复张贴）
+POST {{base}}/v1/actions/publish-morning-report
+Content-Type: application/json
+Idempotency-Key: publish-b-priv-morning-001
+
+{
+  "batch_no": "B-PRIV",
+  "actor": "counter-1",
+  "protect": "mutual-aid",
+  "groups": [
+    {"group_id": "mutual-aid", "label": "互助组", "members": ["jia", "yi", "bing"], "max_width": 1},
+    {"group_id": "reception-shift", "label": "接苗班", "members": ["yi", "bing", "ding"], "max_width": 1}
+  ]
+}
+
+### 7. 凭旧报号回查原名单、分档与当时贴出的范围
+POST {{base}}/v1/actions/read-morning-report
+Content-Type: application/json
+
+{"report_no": "MR-B-PRIV-01"}
+
+### 8. 午班补报别的分组（每次一组或两组），沿用封存结果与已贴范围
+POST {{base}}/v1/actions/supplement-morning-report
+Content-Type: application/json
+
+{
+  "batch_no": "B-PRIV",
+  "actor": "afternoon-clerk",
+  "groups": [
+    {"group_id": "jia-bing-pair", "label": "甲丙小片", "members": ["jia", "bing"], "max_width": 1}
+  ]
+}
+
+### 9. 核对整批已贴范围：每户都仍有两种情况
+POST {{base}}/v1/actions/verify-morning-privacy
+Content-Type: application/json
+
+{"batch_no": "B-PRIV"}
+
+### 10. 封存后才到的订正只登记，留给下次复核
+POST {{base}}/v1/actions/record-morning-correction
+Content-Type: application/json
+
+{
+  "batch_no": "B-PRIV",
+  "household": "yi",
+  "correction": {"note": "午间档案换版后的订正"}
+}
